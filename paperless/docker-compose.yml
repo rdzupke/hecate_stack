@@ -32,7 +32,7 @@ services:
     volumes:
       - redisdata:/data
   webserver:
-    image: ghcr.io/paperless-ngx/paperless-ngx:latest
+    image: ghcr.io/paperless-ngx/paperless-ngx:3.5.1
     container_name: paperless
     restart: unless-stopped
     depends_on:
@@ -54,7 +54,11 @@ services:
       PAPERLESS_FILENAME_FORMAT: "{{ created_year }}/{{ created_month_name_short }}/{{ title }}"
       PAPERLESS_DATE_ORDER: "MDY"
       # turn this on to avoid issues when adding files via SMB
-      PAPERLESS_CONSUMER_POLLING: 10 #seconds
+      PAPERLESS_CONSUMER_POLLING_INTERVAL: 10 #seconds
+      # keep a PDF/A archive copy of every document (the v2 default; v3 defaults to auto)
+      PAPERLESS_ARCHIVE_FILE_GENERATION: always
+      # internal hostname used by the homepage widget; PAPERLESS_URL's host and localhost are added automatically
+      PAPERLESS_ALLOWED_HOSTS: paperless
 volumes:
   #data:
   #media:
