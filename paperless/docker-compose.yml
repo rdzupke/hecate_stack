@@ -59,6 +59,19 @@ services:
       PAPERLESS_ARCHIVE_FILE_GENERATION: always
       # internal hostname used by the homepage widget; PAPERLESS_URL's host and localhost are added automatically
       PAPERLESS_ALLOWED_HOSTS: paperless
+      # Keep SQLite out of WAL mode (the v3 default). The database got corrupted on 2026-11-27
+      # while in WAL mode on this Docker Desktop bind mount, which is the suspected cause.
+      # Do not open data/db.sqlite3 from macOS while the container is running.
+      PAPERLESS_DB_OPTIONS: "init_command=PRAGMA journal_mode=DELETE;PRAGMA synchronous=FULL;PRAGMA busy_timeout=5000;PRAGMA mmap_size=0"
+      # AI suggestions (titles, tags, etc.) from the Ollama server running natively on this Mac.
+      # Uses Ollama's OpenAI-compatible API because the native "ollama" backend cannot turn
+      # model thinking off, which makes gemma4 requests time out.
+      PAPERLESS_AI_ENABLED: true
+      PAPERLESS_AI_LLM_BACKEND: openai-like
+      PAPERLESS_AI_LLM_ENDPOINT: http://host.docker.internal:11434/v1
+      # the plain gemma4:12b tag is an MLX build without structured output; keep -it-qat
+      PAPERLESS_AI_LLM_MODEL: gemma4:12b-it-qat
+      PAPERLESS_AI_LLM_EXTRA_PARAMS: '{"reasoning_effort": "none"}'
 volumes:
   #data:
   #media:
