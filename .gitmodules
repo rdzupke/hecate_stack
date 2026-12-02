@@ -7,3 +7,6 @@
 [submodule "rivian"]
 	path = rivian
 	url = git@github.com:rdzupke/rivian.git
+[submodule "hestia"]
+	path = hestia
+	url = git@github.com:rdzupke/hestia.git

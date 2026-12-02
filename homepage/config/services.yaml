@@ -130,6 +130,12 @@
         icon: mdi-car-electric
         server: local
         container: rivian-datasette
+    - Hestia:
+        href: https://hestia.zupke.xyz
+        description: Home energy (solar, battery, EV charging)
+        icon: mdi-solar-power
+        server: local
+        container: hestia-dashboard
 
 - Media & Network:
     - Plex:

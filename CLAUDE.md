@@ -25,6 +25,8 @@ The repository is organized around a collection of Docker-based services that ar
 - **yamtrack**: Possibly a tracking system
 - **airtrail**: Possibly a tracking system
 - **termix**: Terminal-based tools
+- **rivian**: Rivian charging/odometer tracker plus Datasette (rivian.zupke.xyz); submodule
+- **hestia**: Home energy controller and dashboard (FranklinWH battery, Emporia, EV split), hestia.zupke.xyz behind Cloudflare Access; submodule. Run `./prod.sh` in `hestia/` (dashboard, logger and scheduler containers; the old launchd agents are retired). Needs `hestia/.env` (credentials, never committed). Reads the Rivian project through a Datasette canned query; Rivian reads `hestia/data/history` read-only.
 - **dev/**: Development tools and applications
 
 ## Key Directories and Services
