@@ -1,0 +1,39 @@
+# changedetection.io — website change monitoring (https://changed.zupke.xyz)
+# Public access goes through the Cloudflare tunnel -> nginxpm, covered by the
+# *.zupke.xyz Cloudflare Access application.
+services:
+  changed:
+    image: ghcr.io/dgtlmoon/changedetection.io:0.70.4
+    container_name: changed
+    restart: unless-stopped
+    volumes:
+      - ./data:/datastore
+    environment:
+      - TZ=America/Los_Angeles
+      - BASE_URL=https://changed.zupke.xyz
+      - PLAYWRIGHT_DRIVER_URL=ws://changed-browser:3000
+    depends_on:
+      - changed-browser
+    #ports:
+    #  - "5000:5000"
+    networks:
+      - nginx-net
+      - internal
+
+  # Headless Chrome for watches that need JavaScript rendering
+  changed-browser:
+    image: dgtlmoon/sockpuppetbrowser:0.0.5
+    container_name: changed-browser
+    restart: unless-stopped
+    environment:
+      - SCREEN_WIDTH=1920
+      - SCREEN_HEIGHT=1024
+      - SCREEN_DEPTH=16
+      - MAX_CONCURRENT_CHROME_PROCESSES=2
+    networks:
+      - internal
+
+networks:
+  nginx-net:
+    external: true
+  internal:
