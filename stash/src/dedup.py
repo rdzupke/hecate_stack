@@ -9,6 +9,15 @@ class DedupEngine:
         self.client = client
         self.threshold = threshold
 
+    def _has_serial(self, item: dict, serial: str, group_id: str | None) -> bool:
+        """True if the item carries exactly this serial (lower-cased), not merely a search hit."""
+        # Items created by Stash record the serial as a line in the description
+        lines = (item.get("description") or "").splitlines()
+        if any(line.strip().lower() == f"serial: {serial}" for line in lines):
+            return True
+        detail = self.client.get_item(item["id"], group_id)
+        return str(detail.get("serialNumber") or "").strip().lower() == serial
+
     def find_duplicate(self, item_data: dict, group_id: str | None = None) -> dict | None:
         """Return an existing Homebox item if a duplicate is detected, else None."""
         serial = item_data.get("serialNumber")
@@ -22,10 +31,10 @@ class DedupEngine:
 
         # Pass 1: exact serial number match
         if serial:
-            results = self.client.search_items(str(serial).strip(), group_id)
-            if results:
-                log.info("Serial number match: '%s' → existing item %s", serial, results[0]["id"])
-                return results[0]
+            for item in self.client.search_items(str(serial).strip(), group_id):
+                if self._has_serial(item, str(serial).strip().lower(), group_id):
+                    log.info("Serial number match: '%s' → existing item %s", serial, item["id"])
+                    return item
 
         # Pass 2: fuzzy name + manufacturer + model match
         if name and str(name).strip().lower() not in ("none", "null", "unknown", "n/a"):

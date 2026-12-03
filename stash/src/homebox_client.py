@@ -116,6 +116,16 @@ class HomeboxClient:
         resp.raise_for_status()
         return resp.json().get("items", [])
 
+    def get_item(self, item_id: str, group_id: str | None = None) -> dict:
+        """Fetch one item's full record (search results omit fields such as serialNumber)."""
+        resp = self.session.get(
+            f"{self.base_url}/api/v1/entities/{item_id}",
+            headers=self._tenant_headers(group_id),
+            timeout=15,
+        )
+        resp.raise_for_status()
+        return resp.json()
+
     def create_item(
         self,
         item_data: dict,

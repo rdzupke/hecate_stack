@@ -477,7 +477,19 @@ HTML_TEMPLATE = """\
           resultCard.style.background = '#064e3b';
           resultCard.style.borderColor = '#059669';
           document.getElementById('resultTitle').textContent = `✅ Created ${result.items.length} Item(s)!`;
-          document.getElementById('resultDesc').innerHTML = result.items.map(it => `<strong>${it.name}</strong><br>${it.description || ''}`).join('<hr style=\"margin:8px 0;opacity:0.2\">');
+          // Names and descriptions come from the vision model: insert as text, never as HTML
+          const desc = document.getElementById('resultDesc');
+          desc.replaceChildren();
+          result.items.forEach((it, i) => {
+            if (i > 0) {
+              const hr = document.createElement('hr');
+              hr.style.cssText = 'margin:8px 0;opacity:0.2';
+              desc.appendChild(hr);
+            }
+            const name = document.createElement('strong');
+            name.textContent = it.name || '';
+            desc.append(name, document.createElement('br'), document.createTextNode(it.description || ''));
+          });
           const firstItem = result.items[0];
           document.getElementById('resultLink').href = firstItem?.url || `/api/item-redirect/${firstItem?.id}`;
 
