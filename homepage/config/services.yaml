@@ -144,7 +144,7 @@
         icon: plex
         widget:
           type: plex
-          url: http://192.168.0.228:32400
+          url: http://host.docker.internal:32400
           key: "{{HOMEPAGE_VAR_PLEX_KEY}}"
     - Synology:
         href: https://synology.zupke.xyz
@@ -167,23 +167,9 @@
         description: Synology Download Station
         icon: synology-download-station
     - Homebridge:
-        href: https://homebridge.zupke.xyz
+        href: https://hb.zupke.xyz
         description: HomeKit bridge
         icon: homebridge
-    - Tailscale (ds220plus):
-        icon: tailscale
-        description: ds220plus
-        widget:
-          type: tailscale
-          deviceid: niriHnCUqZ11CNTRL
-          key: "{{HOMEPAGE_VAR_TAILSCALE_KEY}}"
-    - Tailscale (hyperion):
-        icon: tailscale
-        description: hyperion
-        widget:
-          type: tailscale
-          deviceid: nE1xTFUXEQ11CNTRL
-          key: "{{HOMEPAGE_VAR_TAILSCALE_KEY}}"
     - Calendar:
         widget:
           type: calendar
@@ -229,6 +215,12 @@
         icon: uptime-kuma
         server: local
         container: uptime-kuma
+    - Changedetection:
+        href: https://changed.zupke.xyz
+        description: Website change monitor
+        icon: changedetection
+        server: local
+        container: changed
     - Termix:
         href: https://termix.zupke.xyz
         description: SSH and server manager

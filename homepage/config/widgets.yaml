@@ -17,10 +17,13 @@
       dateStyle: short
       timeStyle: short
 
-- unifi_console:
-    url: https://192.168.0.1
-    username: "{{HOMEPAGE_VAR_UNIFI_USER}}"
-    password: "{{HOMEPAGE_VAR_UNIFI_PASS}}"
+- openmeteo:
+    label: Portola Valley
+    latitude: 37.3841
+    longitude: -122.2352
+    timezone: America/Los_Angeles
+    units: imperial
+    cache: 5
 
 - stocks:
     provider: finnhub
