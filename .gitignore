@@ -15,3 +15,6 @@ homepage/config/logs/
 # Termix runtime data (encrypted DB, backups, binaries)
 termix/data/
 termix/data_bak/
+
+# Python cache from ops scripts
+ops/__pycache__/
