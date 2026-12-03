@@ -25,6 +25,9 @@ The repository is organized around a collection of Docker-based services that ar
 - **yamtrack**: Possibly a tracking system
 - **airtrail**: Possibly a tracking system
 - **termix**: Terminal-based tools
+- **changed**: Website change monitoring (changedetection.io) with a headless Chrome sidecar, at changed.zupke.xyz behind Cloudflare Access
+- **homepage**: Dashboard at zupke.xyz (gethomepage) with a docker-socket-proxy sidecar; secrets in `homepage/.env` as `HOMEPAGE_VAR_*` (see `homepage/env.example`)
+- **airtrail/review-server**: `flights` container serving the AirTrail flight-review page at flights.zupke.xyz (behind Cloudflare Access); feedback is downloaded from the page, not saved by it (scripted requests are blocked by Access in the user's Safari); `flight-staging/` is git-ignored
 - **rivian**: Rivian charging/odometer tracker plus Datasette (rivian.zupke.xyz); submodule
 - **hestia**: Home energy controller and dashboard (FranklinWH battery, Emporia, EV split), hestia.zupke.xyz behind Cloudflare Access; submodule. Run `./prod.sh` in `hestia/` (dashboard, logger and scheduler containers; the old launchd agents are retired). Needs `hestia/.env` (credentials, never committed). Reads the Rivian project through a Datasette canned query; Rivian reads `hestia/data/history` read-only.
 - **dev/**: Development tools and applications
@@ -43,6 +46,7 @@ The repository is organized around a collection of Docker-based services that ar
 - `tubearchivist/` - YouTube archiving
 - `lubelogger/` - Vehicle maintenance tracking
 - `uptime-kuma/` - Monitoring
+- `homepage/` - Dashboard (zupke.xyz apex, behind Cloudflare Access)
 - `dev/` - Development tools including various projects like dawarich, openclaw, etc.
 
 ## Common Development Tasks

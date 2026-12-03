@@ -27,6 +27,7 @@ The Hecate Stack is a collection of Docker-based services that are orchestrated 
 - **uptime-kuma**: Monitoring system
 - **yamtrack**: Tracking system
 - **airtrail**: Tracking system
+- **changed**: Website change monitoring (changedetection.io) at changed.zupke.xyz, behind Cloudflare Access
 
 ## NAS Mount Setup (macOS)
 
@@ -114,14 +115,69 @@ The repository follows a consistent pattern where:
 - **Local Access**: Nginx Proxy Manager (NPM) serves as the local entry point for accessing services internally
 - **External Access**: Cloudflared is configured as the main external entry point for remote access to services
 
+## Docker Networks vs. LAN Subnets
+
+**Check this when deploying to a new machine or moving to a new LAN.**
+
+Each Compose project with its own network takes a subnet from Docker's address pools. This stack has enough networks to use up the default `172.x` ranges, after which Docker starts assigning `192.168.x.x` blocks. If one overlaps your LAN, **containers can no longer reach LAN devices in that range**: the traffic stays on the Docker bridge.
+
+This happened in December 2026: `yamtrack_yamtrack-internal` was assigned `192.168.0.0/20` (covering `192.168.0.x`–`192.168.15.x`), and the Vestaboard service lost the board.
+
+### Prevention (do this before starting the stack)
+
+1. List every subnet used by your LANs, VLANs and VPNs.
+2. Add an address pool that overlaps none of them to the Docker daemon config, keeping any existing keys. The file is `~/.docker/daemon.json` on Docker Desktop (or Settings → Docker Engine) and `/etc/docker/daemon.json` on Linux.
+
+   ```json
+   {
+     "default-address-pools": [
+       { "base": "10.201.0.0/16", "size": 24 }
+     ]
+   }
+   ```
+
+   This gives 256 networks of `/24` each. Pick another `base` if your LAN or VPN uses `10.201.x.x`.
+3. Restart Docker (this stops every running container briefly).
+
+This setting lives on the host, **not in this repository**, so cloning the repo does not apply it.
+
+### Symptoms
+
+- The host reaches a LAN device, but containers time out.
+- Containers still reach the internet.
+- `tcpdump` on the host shows no packets from the container.
+- Rebooting the host or restarting Docker does not help.
+- The LAN gateway's address may *appear* reachable from a container, because it is really the Docker bridge's own address.
+
+### Diagnose
+
+```bash
+# Every Docker network and its subnet: compare against your LAN ranges
+docker network ls -q | xargs docker network inspect \
+  --format '{{.Name}} {{range .IPAM.Config}}{{.Subnet}}{{end}}'
+
+# How Docker routes to the device (replace with its IP).
+# "dev br-..." means a Docker network has captured the address.
+docker run --rm --net host busybox ip route get 192.168.0.50
+```
+
+### Fix an existing collision
+
+A new address pool only applies to networks created afterward. After setting it and restarting Docker, recreate the offending network from its service directory (do not add `-v`, which deletes volumes):
+
+```bash
+docker compose down && docker compose up -d
+```
+
 ## Getting Started
 
 1. Ensure Docker is installed and running on your system
-2. Clone this repository
-3. Navigate to individual service directories
-4. Review the docker-compose.yml and .env files for configuration
-5. Run `docker compose up -d` to start services
-6. Access services through the configured entry points
+2. Set a Docker address pool that doesn't collide with your LAN (see [Docker Networks vs. LAN Subnets](#docker-networks-vs-lan-subnets))
+3. Clone this repository
+4. Navigate to individual service directories
+5. Review the docker-compose.yml and .env files for configuration
+6. Run `docker compose up -d` to start services
+7. Access services through the configured entry points
 
 ## Common Operations
 
