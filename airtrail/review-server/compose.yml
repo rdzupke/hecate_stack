@@ -1,0 +1,28 @@
+# TEMPORARY: remove this service once the staged flights have been ingested into AirTrail.
+# Flight review page (https://flights.zupke.xyz) for the AirTrail staging work.
+# Reached through the Cloudflare tunnel -> nginxpm, covered by the *.zupke.xyz
+# Cloudflare Access application. Serves only review.html and the feedback API;
+# the rest of flight-staging (backups, CSVs, KMLs) is mounted read-only and never served.
+services:
+  flights:
+    image: python:3.12-alpine
+    container_name: flights
+    restart: unless-stopped
+    command: ["python", "-I", "/app/server.py"]
+    user: "501:20"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ./server.py:/app/server.py:ro
+      - ../flight-staging:/staging:ro
+      - ../flight-staging/feedback:/staging/feedback
+    networks:
+      - nginx-net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8080/healthz')"]
+      interval: 30s
+
+networks:
+  nginx-net:
+    external: true

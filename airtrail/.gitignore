@@ -2,3 +2,6 @@
 airtrail_data
 
 *.kml
+
+# Personal travel data used by the flight review server
+flight-staging/
