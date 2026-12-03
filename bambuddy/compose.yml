@@ -1,0 +1,38 @@
+services:
+  bambuddy:
+    image: ghcr.io/maziggy/bambuddy:latest
+    container_name: bambuddy
+    restart: unless-stopped
+    cap_add:
+      - NET_BIND_SERVICE
+    environment:
+      - TZ=${TZ:-America/Los_Angeles}
+      - PUID=${PUID:-501}
+      - PGID=${PGID:-20}
+      - DEBUG=${DEBUG:-false}
+      - VIRTUAL_PRINTER_ADVERTISE_ADDRESS=${HOST_IP:?set HOST_IP in bambuddy/.env}
+      - VIRTUAL_PRINTER_PASV_ADDRESS=${HOST_IP:?set HOST_IP in bambuddy/.env}
+    ports:
+      # Slicer handshake & bind
+      - "3000:3000"
+      - "3002:3002"
+      # MQTT printer communication (TLS)
+      - "8883:8883"
+      # FTPS file transfer control & data
+      - "990:990"
+      - "50000-50029:50000-50029"
+      # Camera & job tunnels
+      - "322:322"
+      - "6000:6000"
+      - "2024-2026:2024-2026"
+      # Printer discovery (SSDP)
+      - "2021:2021/udp"
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    networks:
+      - nginx-net
+
+networks:
+  nginx-net:
+    external: true
