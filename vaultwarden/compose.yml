@@ -1,10 +1,10 @@
 services:
   vaultwarden:
-    image: vaultwarden/server:latest
+    image: vaultwarden/server:1.37.5
     container_name: vaultwarden
     restart: unless-stopped
     environment:
-      DOMAIN: "http://vw.zupke.xyz"
+      DOMAIN: "https://vault.zupke.xyz"
       ROCKET_BASE: "/vw"
       #WEB_VAULT_FOLDER: "/vw" # this is only for web vaults
       #CORS_ALLOWED_ORIGINS: "https://hdd-dev.local"

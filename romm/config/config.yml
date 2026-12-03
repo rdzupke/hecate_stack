@@ -16,8 +16,9 @@ exclude:
       names:
       - .DS_Store
 filesystem:
-  firmware_folder: bios
-  roms_folder: roms
+  structure:
+    default: roms/{platform}/{game}
+    firmware: bios/{platform}
 scan:
   priority:
     artwork:

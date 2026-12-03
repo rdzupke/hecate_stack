@@ -11,3 +11,7 @@ ops/backup-manifest.json
 
 # Homepage runtime logs
 homepage/config/logs/
+
+# Termix runtime data (encrypted DB, backups, binaries)
+termix/data/
+termix/data_bak/

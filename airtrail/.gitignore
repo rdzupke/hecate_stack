@@ -1,3 +1,4 @@
 .env
 airtrail_data
 
+*.kml
