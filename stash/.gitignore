@@ -1,0 +1,15 @@
+# Local environment file — never commit this, it contains your API token
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+
+# Docker
+*.log
+
+# Watch folder: uploaded photos, including processed/ and failed/
+incoming/
