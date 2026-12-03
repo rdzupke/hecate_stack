@@ -1,0 +1,22 @@
+services:
+  termix:
+    # Pinned to a release tag (not :latest). Bump deliberately; read release notes first.
+    image: ghcr.io/lukegus/termix:26.11.1
+    container_name: termix
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    #ports:
+    #  - "8080:8080"
+    volumes:
+      - ./data:/app/data
+    networks:
+      - nginx-net
+    extra_hosts:
+      # Lets Termix SSH to the Docker host as host.docker.internal
+      - "host.docker.internal:host-gateway"
+    environment:
+      PORT: "8080"
+networks:
+  nginx-net:
+    external: true
