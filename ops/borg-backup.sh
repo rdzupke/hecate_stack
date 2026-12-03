@@ -173,7 +173,7 @@ check_repo() {
   local output
   if ! output="$(setup_borg_env && borg list --last 1 "$REMOTE_REPO" 2>&1 < /dev/null)"; then
     echo "$output" >&2
-    PREFLIGHT_ERROR="Cannot open the Borg repository: $(tail -n 1 <<< "$output")"
+    PREFLIGHT_ERROR="Cannot open the Borg repository"
     return 1
   fi
 }
@@ -229,7 +229,7 @@ launch() {
   fi
   if ! preflight; then
     log "ERROR: $PREFLIGHT_ERROR. Exiting."
-    notify "Hecate backup FAILED" "Preflight: $PREFLIGHT_ERROR."
+    notify "Hecate backup FAILED" "Preflight: $PREFLIGHT_ERROR. See the log."
     exit 1
   fi
 
@@ -491,11 +491,6 @@ else
 
   # "This archive:  <orig>  <compressed>  <dedup>" line from --stats
   ARCHIVE_STATS="$(grep -E '^This archive:' "$BORG_LOG" | head -1 | sed -E 's/ +/ /g' || true)"
-  # Borg reports problem files above the --stats block. Keep the first few.
-  CREATE_WARNINGS=""
-  if [[ "$BORG_STATUS" -eq 1 ]]; then
-    CREATE_WARNINGS="$(awk '/^----------/ { exit } NF { print substr($0, 1, 200); if (++n == 3) exit }' "$BORG_LOG" || true)"
-  fi
   rm -f "$BORG_LOG"
 
   check_borg_status "borg create" "$BORG_STATUS"
@@ -538,8 +533,7 @@ else
   SUMMARY="$ARCHIVE_NAME in $(( SECONDS - START_SECONDS ))s. ${#RUNNING_STACKS[@]} stack(s) restarted."
   if [[ -n "$WARNING_STEPS" ]]; then
     log "Backup completed with warnings from: $WARNING_STEPS."
-    notify "Hecate backup completed with WARNINGS" "$SUMMARY Warnings from: $WARNING_STEPS. See $LOG_DIR/latest.log${CREATE_WARNINGS:+
-$CREATE_WARNINGS}"
+    notify "Hecate backup completed with WARNINGS" "$SUMMARY Warnings from: $WARNING_STEPS. See the log."
   else
     log "Backup complete."
     notify "Hecate backup complete" "$SUMMARY ${ARCHIVE_STATS:-No stats available}"

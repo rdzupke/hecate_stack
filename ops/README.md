@@ -138,7 +138,7 @@ Ctrl-C while following the log stops only the log view. Use the `kill` command a
 
 ### E. Warnings
 
-Borg exits with status 1 when a step finishes with warnings, such as a file that could not be read or that changed during the backup. The script restarts the stacks, continues to prune and compact, and sends **"Hecate backup completed with WARNINGS"** with the first few lines from `borg create`. Check these: an affected file may be missing or incomplete in that archive, and older archives holding a good copy are eventually pruned. Status 2 or higher is a failure.
+Borg exits with status 1 when a step finishes with warnings, such as a file that could not be read or that changed during the backup. The script restarts the stacks, continues to prune and compact, and sends **"Hecate backup completed with WARNINGS"** naming the steps that warned. Notifications leave out Borg's output, which can contain file paths. Check `~/Library/Logs/hecate-backup/latest.log`: an affected file may be missing or incomplete in that archive, and older archives holding a good copy are eventually pruned. Status 2 or higher is a failure.
 
 ### F. Daily Schedule (launchd)
 
