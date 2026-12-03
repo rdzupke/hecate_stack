@@ -8,8 +8,6 @@ services:
       - ./incoming:/app/incoming
       - ./src:/app/src:ro
       - ../homebox-sam/homebox-data:/homebox-data:rw
-    ports:
-      - "7746:7746"
     extra_hosts:
       - "host.docker.internal:host-gateway"
     networks:
