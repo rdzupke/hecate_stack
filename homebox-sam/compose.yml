@@ -1,0 +1,25 @@
+services:
+  homebox:
+    # image: ghcr.io/hay-kot/homebox:latest 
+    image: ghcr.io/sysadminsmedia/homebox:latest
+    container_name: homebox
+    restart: always 
+    environment:
+      - HBOX_LOG_LEVEL=info
+      - HBOX_LOG_FORMAT=text
+      - HBOX_WEB_MAX_UPLOAD_SIZE=25
+      - HBOX_AUTH_API_KEY_PEPPER=${HBOX_AUTH_API_KEY_PEPPER:?set in homebox-sam/.env}
+    volumes:
+      - ./homebox-data:/data/
+    networks:
+      - nginx-net
+      - homebox-net
+    #ports:
+    #  - 3100:7745
+
+networks:
+  nginx-net:
+    external: true
+  homebox-net:
+    name: homebox-net
+    driver: bridge
